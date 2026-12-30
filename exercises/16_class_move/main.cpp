@@ -1,4 +1,6 @@
 #include "../exercise.h"
+#include <stdexcept>
+#include <utility>
 
 // READ: 左值右值（概念）<https://learn.microsoft.com/zh-cn/cpp/c-language/l-value-and-r-value-expressions?view=msvc-170>
 // READ: 左值右值（细节）<https://zh.cppreference.com/w/cpp/language/value_category>
@@ -11,25 +13,48 @@
 
 class DynFibonacci {
     size_t *cache;
-    int cached;
+    int capacity;
+    int cached; // 已经算出的最大下标
 
 public:
     // TODO: 实现动态设置容量的构造器
-    DynFibonacci(int capacity): cache(new ?), cached(?) {}
+    explicit DynFibonacci(int count) : cache(nullptr), capacity(count), cached(0) {
+        if (count <= 0) throw std::invalid_argument("capacity must be positive");
+        cache = new size_t[count]{};
+        if (count > 1) {
+            cache[1] = 1;
+            cached = 1;
+        }
+    }
 
     // TODO: 实现移动构造器
-    DynFibonacci(DynFibonacci &&) noexcept = delete;
+    DynFibonacci(DynFibonacci &&other) noexcept
+        : cache(std::exchange(other.cache, nullptr)),
+          capacity(std::exchange(other.capacity, 0)),
+          cached(std::exchange(other.cached, -1)) {}
 
     // TODO: 实现移动赋值
     // NOTICE: ⚠ 注意移动到自身问题 ⚠
-    DynFibonacci &operator=(DynFibonacci &&) noexcept = delete;
+    DynFibonacci &operator=(DynFibonacci &&other) noexcept {
+        if (this != &other) {
+            delete[] cache;
+            cache = std::exchange(other.cache, nullptr);
+            capacity = std::exchange(other.capacity, 0);
+            cached = std::exchange(other.cached, -1);
+        }
+        return *this;
+    }
 
     // TODO: 实现析构器，释放缓存空间
-    ~DynFibonacci();
+    ~DynFibonacci() {
+        delete[] cache;
+    }
 
     // TODO: 实现正确的缓存优化斐波那契计算
     size_t operator[](int i) {
-        for (; false; ++cached) {
+        if (i < 0 || i >= capacity) throw std::out_of_range("Fibonacci index");
+        while (cached < i) {
+            ++cached;
             cache[cached] = cache[cached - 1] + cache[cached - 2];
         }
         return cache[i];

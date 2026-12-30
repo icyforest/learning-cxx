@@ -1,4 +1,5 @@
 #include "../exercise.h"
+#include <cstring>
 
 // READ: 枚举类型 <https://zh.cppreference.com/w/cpp/language/enum>
 
@@ -35,8 +36,15 @@ ColorEnum convert_by_pun(Color c) {
         Color c;
     };
 
-    TypePun pun;
     // TODO: 补全类型双关转换
+    // 若写入 pun.c 再读 pun.e，就会读取非活动成员，且依赖字节序。
+    // C++17 用 memcpy 读取对象表示，再显式切换活动成员。
+    TypePun pun{};
+    pun.c = c;
+    int raw;
+    static_assert(sizeof(raw) == sizeof(Color));
+    std::memcpy(&raw, &pun.c, sizeof(raw));
+    pun.e = static_cast<ColorEnum>(raw);
 
     return pun.e;
 }

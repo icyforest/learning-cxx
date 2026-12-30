@@ -5,6 +5,13 @@ bool is_fibonacci(int *ptr, int len, int stride) {
     ASSERT(len >= 3, "`len` should be at least 3");
     // TODO: 编写代码判断从 ptr 开始，每 stride 个元素取 1 个元素，组成长度为 n 的数列是否满足
     // arr[i + 2] = arr[i] + arr[i + 1]
+    // stride 的单位是元素个数，指针加法已经考虑了 sizeof(int)。
+    for (int i = 2; i < len; ++i) {
+        const long long prev = ptr[(i - 1) * stride];
+        if (ptr[i * stride] != prev + ptr[(i - 2) * stride]) {
+            return false;
+        }
+    }
     return true;
 }
 

@@ -1,5 +1,7 @@
 ﻿#include "../exercise.h"
 #include <cstring>
+#include <limits>
+#include <stdexcept>
 // READ: 类模板 <https://zh.cppreference.com/w/cpp/language/class_template>
 
 template<class T>
@@ -8,8 +10,15 @@ struct Tensor4D {
     T *data;
 
     Tensor4D(unsigned int const shape_[4], T const *data_) {
-        unsigned int size = 1;
+        std::size_t size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (unsigned int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+            if (shape[i] && size > std::numeric_limits<std::size_t>::max() / shape[i]) {
+                throw std::length_error("tensor size overflow");
+            }
+            size *= shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +37,26 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        std::size_t size = 1;
+        for (int axis = 0; axis < 4; ++axis) {
+            if (others.shape[axis] != 1 && others.shape[axis] != shape[axis]) {
+                throw std::invalid_argument("incompatible broadcast dimensions");
+            }
+            size *= shape[axis];
+        }
+
+        // 从最后一维拆出坐标。右侧长度为 1 的维度始终取坐标 0。
+        for (std::size_t i = 0; i < size; ++i) {
+            std::size_t rest = i, offset = 0, stride = 1;
+            for (int axis = 3; axis >= 0; --axis) {
+                if (others.shape[axis] != 1) {
+                    offset += (rest % shape[axis]) * stride;
+                }
+                rest /= shape[axis];
+                stride *= others.shape[axis];
+            }
+            data[i] += others.data[offset];
+        }
         return *this;
     }
 };

@@ -1,14 +1,15 @@
 #include "../exercise.h"
 
 constexpr unsigned long long fibonacci(int i) {
-    switch (i) {
-        case 0:
-            return 0;
-        case 1:
-            return 1;
-        default:
-            return fibonacci(i - 1) + fibonacci(i - 2);
+    // 线性迭代，避免递归重复计算耗尽编译器的常量求值预算。
+    if (i < 2) return i;
+    unsigned long long prev = 0, curr = 1;
+    for (int k = 2; k <= i; ++k) {
+        auto next = prev + curr;
+        prev = curr;
+        curr = next;
     }
+    return curr;
 }
 
 int main(int argc, char **argv) {

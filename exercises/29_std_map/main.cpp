@@ -1,5 +1,7 @@
 ﻿#include "../exercise.h"
 #include <map>
+#include <string>
+#include <utility>
 
 // READ: `std::map` <https://zh.cppreference.com/w/cpp/container/map>
 // READ: `std::unordered_map` <https://zh.cppreference.com/w/cpp/container/unordered_map>
@@ -7,11 +9,13 @@
 template<class k, class v>
 bool key_exists(std::map<k, v> const &map, k const &key) {
     // TODO: 实现函数
+    return map.find(key) != map.end();
 }
 
 template<class k, class v>
 void set(std::map<k, v> &map, k key, v value) {
     // TODO: 实现函数
+    map.insert_or_assign(std::move(key), std::move(value));
 }
 
 // ---- 不要修改以下代码 ----
